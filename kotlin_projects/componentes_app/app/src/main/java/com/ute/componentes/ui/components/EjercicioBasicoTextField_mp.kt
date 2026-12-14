@@ -1,3 +1,5 @@
+package com.ute.componentes.ui.components
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,48 +17,44 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-// Ejercicio básico: promedio de dos notas con condicional
+// Ejercicio básico _mp: promedio de dos controles de peso de mascota (kg)
 @Composable
-fun EjercicioBasicoTextField() {
-    var nota1 by remember { mutableStateOf("") }
-    var nota2 by remember { mutableStateOf("") }
+fun EjercicioBasicoTextField_mp() {
+    var peso1 by remember { mutableStateOf("") }
+    var peso2 by remember { mutableStateOf("") }
 
-    // toDoubleOrNull() evita que la app truene si el campo está vacío o
-    // tiene texto no numérico — devuelve null y usamos 0.0 como respaldo
-    val n1 = nota1.toDoubleOrNull() ?: 0.0
-    val n2 = nota2.toDoubleOrNull() ?: 0.0
-    val promedio = (n1 + n2) / 2
+    val p1 = peso1.toDoubleOrNull() ?: 0.0
+    val p2 = peso2.toDoubleOrNull() ?: 0.0
+    val promedio = (p1 + p2) / 2.0
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Calculadora de promedio", style = MaterialTheme.typography.titleMedium)
+        Text("Control veterinario de peso (kg)", style = MaterialTheme.typography.titleMedium)
 
         OutlinedTextField(
-            value = nota1,
-            onValueChange = { nota1 = it },
-            label = { Text("Nota 1") },
+            value = peso1,
+            onValueChange = { peso1 = it },
+            label = { Text("Peso consulta 1 (kg)") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
-            value = nota2,
-            onValueChange = { nota2 = it },
-            label = { Text("Nota 2") },
+            value = peso2,
+            onValueChange = { peso2 = it },
+            label = { Text("Peso consulta 2 (kg)") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
-        Text("Promedio: %.2f".format(promedio))
+        Text("Peso promedio: %.2f kg".format(promedio))
 
-        // Condicional simple: el texto y el color dependen del valor calculado
         Text(
-            text  = if (promedio >= 7.0) "Aprobado ✓" else "Reprobado ✗",
-            color = if (promedio >= 7.0) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.error
+            text = if (promedio >= 5.0) "Peso en rango saludable ✓" else "Requiere seguimiento nutricional",
+            color = if (promedio >= 5.0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
         )
     }
 }

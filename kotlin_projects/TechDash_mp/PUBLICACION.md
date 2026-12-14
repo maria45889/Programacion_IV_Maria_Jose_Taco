@@ -107,3 +107,9 @@ servicio. No incluyas valores de secrets en el YAML.
 
 La pantalla informativa de la app puede mostrar `versionName`, `versionCode`,
 package y tecnologías consultando los metadatos de la aplicación instalada.
+
+## Ejercicios resueltos
+
+Las variantes, el workflow de GitHub Actions, el análisis del APK y el asset pack
+de ejemplo están implementados en
+[`EJERCICIOS_PUBLICACION_PAGINA_22.md`](EJERCICIOS_PUBLICACION_PAGINA_22.md).

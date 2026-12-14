@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forward10
@@ -24,6 +25,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,12 +42,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.view.TextureView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.ExoPlayer
 
 @Composable
@@ -93,7 +99,13 @@ fun ReproductorVideo(
                     reproductor.setVideoTextureView(tv)
                 }
             },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().pointerInput(reproductor) {
+                detectTapGestures(onDoubleTap = { posicion ->
+                    val cambio = if (posicion.x < size.width / 2f) -10_000L else 10_000L
+                    val duracionMaxima = reproductor.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+                    reproductor.seekTo((reproductor.currentPosition + cambio).coerceIn(0L, duracionMaxima))
+                })
+            }
         )
 
         // Controles personalizados
@@ -106,6 +118,8 @@ fun ControlesVideo(reproductor: Player) {
     var reproduciendo by remember { mutableStateOf(reproductor.isPlaying) }
     var progreso      by remember { mutableFloatStateOf(0f) }
     var duracion      by remember { mutableLongStateOf(0L) }
+    var menuVelocidad by remember { mutableStateOf(false) }
+    var velocidad by remember(reproductor) { mutableFloatStateOf(reproductor.playbackParameters.speed) }
 
     // Actualizar progreso periódicamente
     LaunchedEffect(reproductor) {
@@ -155,6 +169,23 @@ fun ControlesVideo(reproductor: Player) {
 
                 // Controles
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box {
+                        TextButton(onClick = { menuVelocidad = true }) {
+                            Text("${velocidad}x", color = Color.White)
+                        }
+                        DropdownMenu(expanded = menuVelocidad, onDismissRequest = { menuVelocidad = false }) {
+                            listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { opcion ->
+                                DropdownMenuItem(
+                                    text = { Text("${opcion}x") },
+                                    onClick = {
+                                        reproductor.setPlaybackParameters(PlaybackParameters(opcion))
+                                        velocidad = opcion
+                                        menuVelocidad = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                     // Retroceder 10s
                     IconButton(onClick = {
                         reproductor.seekTo((reproductor.currentPosition - 10_000).coerceAtLeast(0))

@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "TechDash"
 include(":app")
+include(":assetpack_demo")
  

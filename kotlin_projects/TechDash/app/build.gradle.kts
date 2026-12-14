@@ -15,13 +15,41 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val keystorePath = providers.environmentVariable("KEYSTORE_PATH").orNull
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            buildConfigField("String", "BASE_URL", "\"https://dev.example.com/api/\"")
+        }
+        create("staging") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            buildConfigField("String", "BASE_URL", "\"https://staging.example.com/api/\"")
+        }
         release {
+            versionNameSuffix = ""
+            buildConfigField("String", "BASE_URL", "\"https://api.example.com/\"")
+            if (keystorePath != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -34,7 +62,9 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
+    assetPacks += listOf(":assetpack_demo")
 }
 
 dependencies {
@@ -88,6 +118,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.7.7")
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("com.google.android.play:asset-delivery-ktx:2.3.0")
 
     // Room  ← usa 2.7.0+; versiones anteriores fallan con KSP2 ("unexpected jvm signature V")
     val roomVersion = "2.7.0"

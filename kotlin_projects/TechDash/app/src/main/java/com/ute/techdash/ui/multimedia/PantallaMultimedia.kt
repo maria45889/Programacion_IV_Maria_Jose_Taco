@@ -2,6 +2,10 @@ package com.ute.techdash.ui.multimedia
 
 
 import android.net.Uri
+import android.media.MediaMetadataRetriever
+import android.util.Log
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,6 +39,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,8 +47,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,12 +59,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.ute.techdash.ui.utils.PermisosHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Llamamos ItemMedia (no MediaItem) para evitar conflicto de nombre con
 // androidx.media3.common.MediaItem que se importa en ReproductorVideo.kt
@@ -66,7 +78,7 @@ sealed class ItemMedia {
     data class Video(val uri: Uri)  : ItemMedia()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun PantallaMultimedia() {
     val context = LocalContext.current
@@ -74,6 +86,7 @@ fun PantallaMultimedia() {
     var mostrarCamara   by remember { mutableStateOf(false) }
     var mediaSeleccionado by remember { mutableStateOf<ItemMedia?>(null) }
     var galeriaItems    by remember { mutableStateOf<List<ItemMedia>>(emptyList()) }
+    var pendienteEliminar by remember { mutableStateOf<ItemMedia?>(null) }
 
     // Permisos necesarios
     var permisoCamara by remember {
@@ -247,12 +260,20 @@ fun PantallaMultimedia() {
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement   = Arrangement.spacedBy(4.dp)
                 ) {
-                    items(galeriaItems) { item ->
+                    items(galeriaItems, key = { media ->
+                        when (media) {
+                            is ItemMedia.Imagen -> "imagen:${media.uri}"
+                            is ItemMedia.Video -> "video:${media.uri}"
+                        }
+                    }) { item ->
                         Box(
                             modifier = Modifier
                                 .aspectRatio(1f)
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable { mediaSeleccionado = item }
+                                .combinedClickable(
+                                    onClick = { mediaSeleccionado = item },
+                                    onLongClick = { pendienteEliminar = item }
+                                )
                         ) {
                             when (item) {
                                 is ItemMedia.Imagen -> AsyncImage(
@@ -262,19 +283,7 @@ fun PantallaMultimedia() {
                                     modifier           = Modifier.fillMaxSize()
                                 )
                                 is ItemMedia.Video  -> {
-                                    Box(
-                                        Modifier
-                                            .fillMaxSize()
-                                            .background(Color.Black),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            Icons.Default.PlayCircle,
-                                            contentDescription = "Video",
-                                            tint     = Color.White,
-                                            modifier = Modifier.size(40.dp)
-                                        )
-                                    }
+                                    MiniaturaVideo(item.uri)
                                 }
                             }
 
@@ -295,5 +304,48 @@ fun PantallaMultimedia() {
                 }
             }
         }
+    }
+    pendienteEliminar?.let { item ->
+        AlertDialog(
+            onDismissRequest = { pendienteEliminar = null },
+            title = { Text("Eliminar elemento") },
+            text = { Text("¿Deseas quitar este medio de la lista?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    galeriaItems = galeriaItems - item
+                    if (mediaSeleccionado == item) mediaSeleccionado = null
+                    pendienteEliminar = null
+                }) { Text("Eliminar") }
+            },
+            dismissButton = { TextButton(onClick = { pendienteEliminar = null }) { Text("Cancelar") } }
+        )
+    }
+}
+
+@Composable
+private fun MiniaturaVideo(uri: Uri) {
+    val context = LocalContext.current
+    var imagen by remember(uri) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(uri) {
+        imagen = withContext(Dispatchers.IO) {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(context, uri)
+                retriever.getFrameAtTime(0L)?.asImageBitmap()
+            } catch (error: RuntimeException) {
+                Log.e("TechDash", "No se pudo generar miniatura para $uri", error)
+                null
+            } finally {
+                retriever.release()
+            }
+        }
+    }
+    val frame = imagen
+    if (frame == null) {
+        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.PlayCircle, contentDescription = "Video", tint = Color.White, modifier = Modifier.size(40.dp))
+        }
+    } else {
+        Image(bitmap = frame, contentDescription = "Miniatura de video", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
 }

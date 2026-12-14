@@ -14,6 +14,7 @@ import com.ute.techdash.ui.hardware.gps.PantallaGPS
 import com.ute.techdash.ui.hardware.sensores.PantallaSensores
 import com.ute.techdash.ui.theme.TechDashTheme
 import com.ute.techdash.notificaciones.crearCanalesNotificacion
+import com.ute.techdash.ui.publicacion.DescargaAssetPackPrimeraVez
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,6 +23,9 @@ class MainActivity : ComponentActivity() {
         crearCanalesNotificacion(this)
         setContent {
             TechDashTheme {
+                DescargaAssetPackPrimeraVez {
+                    TechDashNavGraph()
+                }
                 //PantallaConPermiso()
                 //SolicitarPermisosMultiples()
                 /*PantallaPermisos(
@@ -47,8 +51,6 @@ class MainActivity : ComponentActivity() {
                     composable("gps")       { PantallaGPS() }
                     composable("sensores")  { PantallaSensores() }
                     composable("dashboard") { DashboardHardware() }}*/
-                TechDashNavGraph()
-
             }
         }
     }

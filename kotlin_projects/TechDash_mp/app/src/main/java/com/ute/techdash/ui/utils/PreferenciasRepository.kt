@@ -28,6 +28,7 @@ object PreferenciasKeys {
     val PRIMERA_VEZ      = booleanPreferencesKey("primera_vez")
     val TOKEN_SESION     = stringPreferencesKey("token_sesion")
     val ULTIMA_BUSQUEDA  = stringPreferencesKey("ultima_busqueda")
+    val ASSET_PACK_DEMO_DESCARGADO = booleanPreferencesKey("asset_pack_demo_descargado")
 }
 
 class PreferenciasRepository(private val context: Context) {
@@ -53,6 +54,10 @@ class PreferenciasRepository(private val context: Context) {
     val tokenSesion: Flow<String?> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { prefs -> prefs[PreferenciasKeys.TOKEN_SESION] }
+
+    val assetPackDemoDescargado: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { prefs -> prefs[PreferenciasKeys.ASSET_PACK_DEMO_DESCARGADO] ?: false }
 
     // ── Escritura ────────────────────────────────────────────────────
 
@@ -83,6 +88,12 @@ class PreferenciasRepository(private val context: Context) {
     suspend fun guardarToken(token: String) {
         context.dataStore.edit { prefs ->
             prefs[PreferenciasKeys.TOKEN_SESION] = token
+        }
+    }
+
+    suspend fun marcarAssetPackDemoDescargado() {
+        context.dataStore.edit { prefs ->
+            prefs[PreferenciasKeys.ASSET_PACK_DEMO_DESCARGADO] = true
         }
     }
 
