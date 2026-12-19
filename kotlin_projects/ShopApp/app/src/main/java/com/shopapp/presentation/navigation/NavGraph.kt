@@ -1,6 +1,7 @@
 package com.shopapp.presentation.navigation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,8 +17,13 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.shopapp.presentation.components.LoadingScreen
+import com.shopapp.presentation.ui.admin.AdminScaffold
+import com.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.shopapp.presentation.ui.auth.LoginScreen
 import com.shopapp.presentation.ui.auth.RegisterScreen
+import com.shopapp.presentation.ui.client.orders.OrderDetailScreen
+import com.shopapp.presentation.ui.client.orders.OrdersScreen
+import com.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.shopapp.presentation.ui.uipublic.home.HomeScreen
@@ -25,6 +31,7 @@ import com.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.shopapp.presentation.viewmodel.AuthViewModel
 import com.shopapp.presentation.viewmodel.CartViewModel
 import com.shopapp.theme.Surface
+import com.shopapp.theme.TextSecondary
 
 @Composable
 fun NavGraph(
@@ -45,11 +52,7 @@ fun NavGraph(
         return
     }
 
-    val startDestination = when {
-        !isAuthenticated -> Screen.Login.route
-        isStaff          -> Screen.AdminDashboard.route
-        else             -> Screen.Home.route
-    }
+    val startDestination = if (isStaff) Screen.AdminDashboard.route else Screen.Home.route
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute      = navBackStackEntry?.destination?.route
@@ -96,6 +99,31 @@ fun NavGraph(
             modifier         = Modifier.padding(innerPadding),
         ) {
 
+            composable(Screen.Home.route) {
+                HomeScreen(
+                    onProductClick = { id -> navController.navigate("product/$id") },
+                    onCatalogClick = { navController.navigate(Screen.Catalog.route) },
+                )
+            }
+
+            composable(Screen.Catalog.route) {
+                CatalogScreen(
+                    onProductClick = { id -> navController.navigate("product/$id") },
+                )
+            }
+
+            composable(
+                route     = "product/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                ProductDetailScreen(
+                    productId     = id,
+                    onBack        = { navController.popBackStack() },
+                    cartViewModel = cartViewModel,
+                )
+            }
+
             composable(Screen.Login.route) {
                 LoginScreen(
                     onLoginSuccess = { staff ->
@@ -122,84 +150,104 @@ fun NavGraph(
                 )
             }
 
-            composable(Screen.Home.route) {
-                HomeScreen(
-                    onProductClick = { id -> navController.navigate("product/$id") },
-                    onCatalogClick = { navController.navigate(Screen.Catalog.route) },
-                )
-            }
-
-            composable(Screen.Catalog.route) {
-                CatalogScreen(
-                    onProductClick = { id -> navController.navigate("product/$id") },
-                )
-            }
-
-            composable(
-                route     = "product/{id}",
-                arguments = listOf(navArgument("id") { type = NavType.IntType }),
-            ) { backStackEntry ->
-                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
-                ProductDetailScreen(
-                    productId     = id,
-                    onBack        = { navController.popBackStack() },
-                    cartViewModel = cartViewModel,
-                )
-            }
-
             composable(Screen.Orders.route) {
                 if (!isAuthenticated) {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title = "Mis pedidos — M6",
-                        onLogout = {
-                            authViewModel.logout()
-                            navController.navigate(Screen.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
+                    OrdersScreen(
+                        onOrderClick = { id -> navController.navigate("orders/$id") },
                     )
                 }
             }
 
+            composable(
+                route     = Screen.OrderDetail().route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                OrderDetailScreen(
+                    orderId = id,
+                    onBack  = { navController.popBackStack() },
+                )
+            }
+
             composable(Screen.Profile.route) {
                 if (!isAuthenticated) {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title = "Mi perfil — M6",
-                        onLogout = {
-                            authViewModel.logout()
+                    ProfileScreen(
+                        authViewModel = authViewModel,
+                        onLogout      = {
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(0) { inclusive = true }
                             }
-                        }
-                    ) {
-                        LoadingScreen("Mi perfil — M6")
-                    }
+                        },
+                    )
                 }
             }
 
             composable(Screen.AdminDashboard.route) {
                 if (!isStaff) {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(0)
-                    }
-                } else {
-                    ScreenWithLogout(
-                        title = "Admin Dashboard — M7",
-                        onLogout = {
-                            authViewModel.logout()
-                            navController.navigate(Screen.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
+                    LaunchedEffect(Unit) { navController.navigate(Screen.Home.route) { popUpTo(0) } }
+                    return@composable
+                }
+                AdminScaffold(
+                    currentRoute = Screen.AdminDashboard.route,
+                    user         = authViewModel.currentUser.collectAsState().value,
+                    title        = "Dashboard",
+                    onNavClick   = { route -> navController.navigate(route) {
+                        launchSingleTop = true
+                        restoreState    = true
+                    }},
+                    onStoreClick = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.AdminDashboard.route) { inclusive = false }
                         }
-                    )
+                    },
+                    onLogout     = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        DashboardScreen(onNavigate = { route -> navController.navigate(route) })
+                    }
+                }
+            }
+
+            listOf(
+                "admin/categories" to "Categorías",
+                "admin/products"   to "Productos",
+                "admin/orders"     to "Pedidos",
+                "admin/users"      to "Usuarios",
+            ).forEach { (route, title) ->
+                composable(route) {
+                    if (!isStaff) {
+                        LaunchedEffect(Unit) { navController.navigate(Screen.Home.route) { popUpTo(0) } }
+                        return@composable
+                    }
+                    AdminScaffold(
+                        currentRoute = route,
+                        user         = authViewModel.currentUser.collectAsState().value,
+                        title        = title,
+                        onNavClick   = { r -> navController.navigate(r) { launchSingleTop = true } },
+                        onStoreClick = { navController.navigate(Screen.Home.route) },
+                        onLogout     = {
+                            authViewModel.logout()
+                            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                        },
+                    ) { padding ->
+                        Box(
+                            modifier         = Modifier.fillMaxSize().padding(padding),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("$title — próximo módulo", color = TextSecondary)
+                        }
+                    }
                 }
             }
         }

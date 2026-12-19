@@ -22,9 +22,17 @@ data class CategoryRequestDto(
 )
 
 data class CategoryStatsDto(
-    val total:    Int,
-    val active:   Int,
+    val total: Int,
+    val active: Int,
     val inactive: Int,
+    val detail: List<CategoryDetailDto>? = null,
+)
+
+data class CategoryDetailDto(
+    val id: Int,
+    val name: String,
+    @SerializedName("num_products") val numProducts: Int,
+    @SerializedName("is_active") val isActive: Boolean,
 )
 
 // ── Mappers ───────────────────────────────────────────────────
