@@ -3,228 +3,250 @@ package com.ute.helloword
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent          // ← extensión de Compose
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // setContent reemplaza a setContentView(R.layout.activity_main)
-        // Todo lo que esté dentro es Compose — no hay XML
         setContent {
-            MaterialTheme {          // aplica el tema (colores, tipografía, formas)
-                MiApp()              // composable raíz — aquí arranca el árbol de UI
+            MaterialTheme {
+                MiApp()
             }
         }
     }
 }
 
-@Composable                          // ← esta anotación lo convierte en composable
+@Composable
 fun MiApp() {
-    Column {
-        Text("¡Hola, Compose!")
-        ChequearEnergia(150)
-        EjemploHelloWorld()
-        EjemploLayouts()
-    }
-    // dibuja texto en pantalla
-}
-
-@Composable
-fun ChequearEnergia(energia: Number) {
-    Text(text = "Energia, $energia!")
-}
-
-@Composable
-fun EjemploLayouts() {
-    Column(
-        modifier            = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)  // espacio uniforme entre hijos
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
     ) {
-        Text("Ejemplo 2 · Layouts y Modifier",
-            style = MaterialTheme.typography.titleLarge)
-
-        // ── COLUMN ─────────────────────────────────────────────────────────
-        Text("Column — apila verticalmente:",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary)
-
         Column(
-            modifier            = Modifier
-                .fillMaxWidth()
-                .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            CeldaColoreada("Elemento 1", Color(0xFF90CAF9))
-            CeldaColoreada("Elemento 2", Color(0xFF64B5F6))
-            CeldaColoreada("Elemento 3", Color(0xFF42A5F5))
+            HeaderVeterinaria()
+            SeccionBienvenida()
+            SeccionServicios()
+            SeccionLayoutsVeterinaria()
         }
+    }
+}
 
-        // ── ROW ────────────────────────────────────────────────────────────
-        Text("Row — alinea horizontalmente (weight 1:2:1):",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary)
+@Composable
+fun HeaderVeterinaria() {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "🐾 Consultorio Veterinario 🐾",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Dra. María José Taco",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
 
-        // weight distribuye el espacio disponible en proporciones
-        Row(
+@Composable
+fun SeccionBienvenida() {
+    var mensaje by remember { mutableStateOf("¡Bienvenido al Consultorio Veterinario de María José Taco!") }
+    var contadorMascotas by remember { mutableIntStateOf(0) }
+
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFCE93D8)),
-                contentAlignment = Alignment.Center) { Text("1") }
-            Box(Modifier.weight(2f).fillMaxHeight().background(Color(0xFFBA68C8)),
-                contentAlignment = Alignment.Center) { Text("2") }
-            Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFAB47BC)),
-                contentAlignment = Alignment.Center) { Text("1") }
+            Text(
+                text = mensaje,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                text = "Mascotas atendidas hoy: $contadorMascotas",
+                style = MaterialTheme.typography.bodyLarge,
+                fontSize = 18.sp
+            )
+
+            Spacer(Modifier.height(20.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(
+                    onClick = {
+                        contadorMascotas++
+                        mensaje = "¡Mascota #$contadorMascotas registrada con éxito por María José Taco!"
+                    }
+                ) {
+                    Text("Registrar Atención 🐶")
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        contadorMascotas = 0
+                        mensaje = "¡Bienvenido al Consultorio Veterinario de María José Taco!"
+                    }
+                ) {
+                    Text("Reiniciar 🔄")
+                }
+            }
         }
+    }
+}
 
-        // ── BOX ────────────────────────────────────────────────────────────
-        Text("Box — superpone en capas (z-order):",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary)
+@Composable
+fun SeccionServicios() {
+    Text(
+        text = "Servicios Veterinarios Disponibles",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
 
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, Color.LightGray, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TarjetasServicio("🩺 Consulta Médica General", Color(0xFFE3F2FD))
+        TarjetasServicio("🔬 Exámenes de Laboratorio", Color(0xFFE8F5E9))
+        TarjetasServicio("💉 Vacunación y Desparasitación", Color(0xFFFFF3E0))
+        TarjetasServicio("🩻 Radiología e Imagenología", Color(0xFFF3E5F5))
+    }
+}
+
+@Composable
+private fun TarjetasServicio(titulo: String, colorFondo: Color) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(colorFondo),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = titulo,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+    }
+}
+
+@Composable
+fun SeccionLayoutsVeterinaria() {
+    Text(
+        text = "Gestión de Pacientes y Capas (Row & Box)",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+
+    // Ejemplo de Row con proporciones de espacio para urgencias/prioridad
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clip(RoundedCornerShape(8.dp))
+    ) {
         Box(
-            modifier         = Modifier
-                .fillMaxWidth()
-                .height(80.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF1565C0)),      // capa de fondo azul
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(Color(0xFF81C784)),
             contentAlignment = Alignment.Center
         ) {
-            // Capa 2: caja pequeña en la esquina superior
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(Color(0xFF42A5F5))
-                    .align(Alignment.TopStart)
-            )
-            // Capa 3: texto sobre todo
-            Text("Texto en capa superior", color = Color.White,
-                style = MaterialTheme.typography.labelLarge)
+            Text("General", fontWeight = FontWeight.Bold, color = Color.White)
         }
-
-        // ── MODIFIER: el orden importa ──────────────────────────────────────
-        Text("Modifier — clip ANTES vs DESPUÉS de background:",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary)
-
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            // ✅ clip antes de background → fondo respeta la forma
-            Box(
-                modifier = Modifier
-                    .size(90.dp)
-                    .clip(RoundedCornerShape(16.dp))                       // 1° recorta
-                    .background(MaterialTheme.colorScheme.primaryContainer), // 2° pinta
-                contentAlignment = Alignment.Center
-            ) {
-                Text("✅ clip\nantes",
-                    style = MaterialTheme.typography.labelSmall)
-            }
-
-            // ❌ background antes de clip → fondo NO se recorta
-            Box(
-                modifier = Modifier
-                    .size(90.dp)
-                    .background(Color(0xFFFFCDD2))        // 1° pinta sin recorte
-                    .clip(RoundedCornerShape(16.dp)),     // 2° tarde — el bg ya se pintó
-                contentAlignment = Alignment.Center
-            ) {
-                Text("❌ bg\nantes",
-                    style = MaterialTheme.typography.labelSmall)
-            }
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(Color(0xFFFFB74D)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Prioritario", fontWeight = FontWeight.Bold, color = Color.White)
+        }
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(Color(0xE5E57373)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Urgencia", fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
-}
 
-// Composable auxiliar — reutilizable dentro del mismo archivo
-@Composable
-private fun CeldaColoreada(texto: String, color: Color) {
+    // Ejemplo de Box con superposición de capas
     Box(
-        modifier         = Modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .height(36.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(color),
+            .height(90.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF0D47A1)),
         contentAlignment = Alignment.Center
     ) {
-        Text(texto, style = MaterialTheme.typography.labelMedium)
+        Box(
+            modifier = Modifier
+                .size(45.dp)
+                .background(Color(0xFF42A5F5))
+                .align(Alignment.TopStart)
+        )
+        Text(
+            text = "📍 Dra. María José Taco - Atención 24/7",
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
 
-@Composable
-fun EjemploHelloWorld() {
-    // 'by remember' delega la lectura/escritura al objeto MutableState
-    // 'mutableStateOf' crea estado observable: cuando cambia, Compose recompone
-    var mensaje  by remember { mutableStateOf("¡Hola, Hernán Varas Compose!") }
-    var contador by remember { mutableStateOf(0) }
-
-    // Column apila sus hijos verticalmente
-    Column(
-        modifier            = Modifier
-            .fillMaxWidth()          // ocupa todo el ancho y alto disponible
-            .padding(24.dp),        // margen interior de 24dp en todos los lados
-        verticalArrangement = Arrangement.Top,           // centra verticalmente
-        horizontalAlignment = Alignment.CenterHorizontally  // centra horizontalmente
-    ) {
-        // Text muestra una cadena de texto en pantalla
-        Text(
-            text  = mensaje,
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Spacer(Modifier.height(16.dp))   // espacio vacío vertical
-
-        Text(
-            text  = "Botón presionado: $contador veces",
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        // Button ejecuta 'onClick' cuando el usuario lo presiona
-        Button(onClick = {
-            contador++
-            mensaje = "¡Presionado $contador ${if (contador == 1) "vez" else "veces"}!"
-        }) {
-            Text("Presióname")
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        // OutlinedButton: variante con borde, sin relleno
-        OutlinedButton(onClick = {
-            contador = 0
-            mensaje  = "¡Hola, Hernan Varas desde Compose!"
-        }) {
-            Text("Reiniciar")
-        }
-    }
-}
-
-@Preview(showBackground = true)      // ← visualiza en el editor sin ejecutar
+@Preview(showBackground = true)
 @Composable
 fun MiAppPreview() {
     MaterialTheme {
