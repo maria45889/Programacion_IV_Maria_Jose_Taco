@@ -18,6 +18,7 @@ import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.shopapp.presentation.components.LoadingScreen
 import com.shopapp.presentation.ui.admin.AdminScaffold
+import com.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.shopapp.presentation.ui.auth.LoginScreen
 import com.shopapp.presentation.ui.auth.RegisterScreen
@@ -43,6 +44,7 @@ fun NavGraph(
     val isAuthenticated   by authViewModel.isAuthenticated.collectAsState()
     val isStaff           by authViewModel.isStaff.collectAsState()
     val cartCount         by cartViewModel.totalItems.collectAsState()
+    val currentUser       by authViewModel.currentUser.collectAsState()
 
     var showCart by remember { mutableStateOf(false) }
     var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
@@ -197,7 +199,7 @@ fun NavGraph(
                 }
                 AdminScaffold(
                     currentRoute = Screen.AdminDashboard.route,
-                    user         = authViewModel.currentUser.collectAsState().value,
+                    user         = currentUser,
                     title        = "Dashboard",
                     onNavClick   = { route -> navController.navigate(route) {
                         launchSingleTop = true
@@ -219,30 +221,63 @@ fun NavGraph(
                 }
             }
 
+            composable("admin/categories") {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+
+                AdminScaffold(
+                    currentRoute = "admin/categories",
+                    user         = currentUser,
+                    title        = "Categorías",
+                    onNavClick   = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout     = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        CategoriesAdminScreen()
+                    }
+                }
+            }
+
             listOf(
-                "admin/categories" to "Categorías",
-                "admin/products"   to "Productos",
-                "admin/orders"     to "Pedidos",
-                "admin/users"      to "Usuarios",
+                "admin/products" to "Productos",
+                "admin/orders"   to "Pedidos",
+                "admin/users"    to "Usuarios",
             ).forEach { (route, title) ->
                 composable(route) {
                     if (!isStaff) {
-                        LaunchedEffect(Unit) { navController.navigate(Screen.Home.route) { popUpTo(0) } }
+                        LaunchedEffect(Unit) {
+                            navController.navigate(Screen.Home.route) { popUpTo(0) }
+                        }
                         return@composable
                     }
+
                     AdminScaffold(
                         currentRoute = route,
-                        user         = authViewModel.currentUser.collectAsState().value,
+                        user         = currentUser,
                         title        = title,
                         onNavClick   = { r -> navController.navigate(r) { launchSingleTop = true } },
                         onStoreClick = { navController.navigate(Screen.Home.route) },
                         onLogout     = {
                             authViewModel.logout()
-                            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                            navController.navigate(Screen.Login.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
                         },
                     ) { padding ->
                         Box(
-                            modifier         = Modifier.fillMaxSize().padding(padding),
+                            modifier = Modifier.fillMaxSize().padding(padding),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("$title — próximo módulo", color = TextSecondary)
