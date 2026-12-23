@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -130,6 +131,13 @@ private fun AdminDrawerContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary,
             )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text  = "María José Taco",
+                style = MaterialTheme.typography.labelSmall,
+                color = Accent,
+                fontWeight = FontWeight.Bold,
+            )
         }
 
         HorizontalDivider(color = Border, thickness = 0.5.dp)
@@ -153,7 +161,7 @@ private fun AdminDrawerContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text       = user.username.firstOrNull()?.uppercaseChar()?.toString() ?: "A",
+                        text       = user.username.firstOrNull()?.uppercaseChar()?.toString() ?: "M",
                         color      = AccentOnDark,
                         fontWeight = FontWeight.Bold,
                         fontSize   = 16.sp,
@@ -217,7 +225,7 @@ private fun AdminDrawerContent(
         HorizontalDivider(color = Border, thickness = 0.5.dp)
 
         NavigationDrawerItem(
-            icon     = { Icon(Icons.Default.Logout, contentDescription = "Salir", tint = Error) },
+            icon     = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Salir", tint = Error) },
             label    = {
                 Text("Cerrar sesión", color = Error, fontWeight = FontWeight.SemiBold)
             },

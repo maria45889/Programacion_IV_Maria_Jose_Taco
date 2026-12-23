@@ -49,7 +49,7 @@ fun ProfileScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text       = user?.username?.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                    text       = user?.username?.firstOrNull()?.uppercaseChar()?.toString() ?: "M",
                     fontSize   = 36.sp,
                     fontWeight = FontWeight.Bold,
                     color      = AccentOnDark,
@@ -57,31 +57,29 @@ fun ProfileScreen(
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                text       = user?.username ?: "—",
+                text       = user?.username ?: "María José Taco",
                 style      = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color      = TextPrimary,
             )
             Text(
-                text  = user?.email ?: "—",
+                text  = user?.email ?: "mjtaco@estudiante.edu",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
             )
             Spacer(Modifier.height(8.dp))
-            if (user?.isStaff == true) {
-                Surface(
-                    color  = Accent.copy(alpha = 0.15f),
-                    shape  = MaterialTheme.shapes.extraSmall,
-                ) {
-                    Text(
-                        text       = "Staff",
-                        color      = Accent,
-                        fontSize   = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier   = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        letterSpacing = 0.8.sp,
-                    )
-                }
+            Surface(
+                color  = Accent.copy(alpha = 0.12f),
+                shape  = MaterialTheme.shapes.extraSmall,
+            ) {
+                Text(
+                    text       = "Estudiante: María José Taco",
+                    color      = Accent,
+                    fontSize   = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier   = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    letterSpacing = 0.5.sp,
+                )
             }
         }
 
@@ -100,6 +98,7 @@ fun ProfileScreen(
                 )
 
                 listOf(
+                    "Estudiante"    to "María José Taco",
                     "ID de usuario" to (user?.id?.toString() ?: "—"),
                     "Usuario"       to (user?.username ?: "—"),
                     "Email"         to (user?.email ?: "—"),
@@ -123,7 +122,7 @@ fun ProfileScreen(
                             color      = TextPrimary,
                         )
                     }
-                    if (i < 3) HorizontalDivider(color = BorderLight, thickness = 0.5.dp)
+                    if (i < 4) HorizontalDivider(color = BorderLight, thickness = 0.5.dp)
                 }
             }
         }
