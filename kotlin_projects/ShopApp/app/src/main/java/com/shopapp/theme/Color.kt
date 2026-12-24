@@ -12,9 +12,9 @@ val TextPrimary = Color(0xFF0F172A)
 val TextSecondary = Color(0xFF475569)
 val TextFaint = Color(0xFF94A3B8)
 
-val Accent = Color(0xFFD97706)
-val AccentLight = Color(0xFFF59E0B)
-val AccentDark = Color(0xFFB45309)
+val Accent = Color(0xFF16A34A)
+val AccentLight = Color(0xFF22C55E)
+val AccentDark = Color(0xFF15803D)
 val AccentOnDark = Color(0xFFFFFFFF)
 
 val Success = Color(0xFF16A34A)
