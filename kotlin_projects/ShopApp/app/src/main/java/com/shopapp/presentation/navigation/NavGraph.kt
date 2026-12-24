@@ -20,6 +20,7 @@ import com.shopapp.presentation.components.LoadingScreen
 import com.shopapp.presentation.ui.admin.AdminScaffold
 import com.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.shopapp.presentation.ui.admin.dashboard.DashboardScreen
+import com.shopapp.presentation.ui.admin.products.ProductsAdminScreen
 import com.shopapp.presentation.ui.admin.users.SendNotificationScreen
 import com.shopapp.presentation.ui.auth.ForgotPasswordScreen
 import com.shopapp.presentation.ui.auth.LoginScreen
@@ -285,10 +286,38 @@ fun NavGraph(
                 }
             }
 
+            composable("admin/products") {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+
+                AdminScaffold(
+                    currentRoute = "admin/products",
+                    user         = currentUser,
+                    title        = "Productos",
+                    onNavClick   = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout     = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        ProductsAdminScreen()
+                    }
+                }
+            }
+
             listOf(
-                "admin/products" to "Productos",
-                "admin/orders"   to "Pedidos",
-                "admin/users"    to "Usuarios",
+                "admin/orders" to "Pedidos",
+                "admin/users"  to "Usuarios",
             ).forEach { (route, title) ->
                 composable(route) {
                     if (!isStaff) {
