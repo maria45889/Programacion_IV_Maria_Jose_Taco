@@ -20,6 +20,8 @@ import com.shopapp.presentation.components.LoadingScreen
 import com.shopapp.presentation.ui.admin.AdminScaffold
 import com.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.shopapp.presentation.ui.admin.dashboard.DashboardScreen
+import com.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
+import com.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
 import com.shopapp.presentation.ui.admin.products.ProductsAdminScreen
 import com.shopapp.presentation.ui.admin.users.SendNotificationScreen
 import com.shopapp.presentation.ui.auth.ForgotPasswordScreen
@@ -35,6 +37,7 @@ import com.shopapp.presentation.ui.uipublic.home.HomeScreen
 import com.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.shopapp.presentation.viewmodel.AuthViewModel
 import com.shopapp.presentation.viewmodel.CartViewModel
+import com.shopapp.presentation.viewmodel.OrdersAdminViewModel
 import com.shopapp.theme.Surface
 import com.shopapp.theme.TextSecondary
 
@@ -315,9 +318,90 @@ fun NavGraph(
                 }
             }
 
+            composable("admin/orders") {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+
+                val ordersAdminVm: OrdersAdminViewModel = hiltViewModel()
+
+                AdminScaffold(
+                    currentRoute = "admin/orders",
+                    user         = currentUser,
+                    title        = "Pedidos",
+                    onNavClick   = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout     = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        OrdersAdminScreen(
+                            onOrderDetail = { id ->
+                                navController.navigate("admin/orders/$id")
+                            },
+                            viewModel = ordersAdminVm,
+                        )
+                    }
+                }
+            }
+
+            composable(
+                route     = "admin/orders/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry("admin/orders")
+                }
+
+                val ordersAdminVm: OrdersAdminViewModel = hiltViewModel(parentEntry)
+
+                AdminScaffold(
+                    currentRoute = "admin/orders",
+                    user         = currentUser,
+                    title        = "Detalle pedido #$id",
+                    onNavClick   = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout     = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        OrderAdminDetailScreen(
+                            orderId = id,
+                            onBack  = { navController.popBackStack() },
+                            onStatusChange = { ordId, newStatus ->
+                                ordersAdminVm.changeStatus(ordId, newStatus)
+                            },
+                        )
+                    }
+                }
+            }
+
             listOf(
-                "admin/orders" to "Pedidos",
-                "admin/users"  to "Usuarios",
+                "admin/users" to "Usuarios",
             ).forEach { (route, title) ->
                 composable(route) {
                     if (!isStaff) {
@@ -341,7 +425,9 @@ fun NavGraph(
                         },
                     ) { padding ->
                         Box(
-                            modifier = Modifier.fillMaxSize().padding(padding),
+                            modifier         = Modifier
+                                .fillMaxSize()
+                                .padding(padding),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("$title — próximo módulo", color = TextSecondary)
