@@ -1,6 +1,7 @@
 package com.shopapp.data.remote.api
 
 import com.shopapp.data.remote.dto.*
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -41,4 +42,10 @@ interface UserApi {
     suspend fun sendNotification(
         @Body body: SendNotificationDto,
     ): Response<NotificationResultDto>
+
+    @Multipart
+    @PATCH("users/profile/")
+    suspend fun uploadAvatar(
+        @Part avatar: MultipartBody.Part,
+    ): Response<UserDto>
 }

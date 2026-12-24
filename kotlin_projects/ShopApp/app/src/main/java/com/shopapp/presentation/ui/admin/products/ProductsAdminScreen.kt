@@ -182,18 +182,19 @@ fun ProductsAdminScreen(
 
     if (showForm) {
         ProductFormSheet(
-            initial    = editTarget,
-            categories = categories,
-            formState  = formState,
-            onSave     = { payload ->
+            initial        = editTarget,
+            categories     = categories,
+            formState      = formState,
+            onSave         = { payload ->
                 if (editTarget != null) viewModel.updateProduct(editTarget!!.id, payload)
                 else viewModel.createProduct(payload)
             },
-            onDismiss = {
+            onDismiss      = {
                 showForm   = false
                 editTarget = null
                 viewModel.resetFormState()
             },
+            onImageUpdated = { viewModel.load() },
         )
     }
 
