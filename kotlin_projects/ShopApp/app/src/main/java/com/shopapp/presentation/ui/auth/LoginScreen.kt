@@ -20,9 +20,10 @@ import com.shopapp.theme.*
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess:  (isStaff: Boolean) -> Unit,
+    onLoginSuccess:       (isStaff: Boolean) -> Unit,
     onNavigateToRegister: () -> Unit,
-    viewModel: AuthViewModel = hiltViewModel(),
+    onForgotPassword:     () -> Unit = {},
+    viewModel:            AuthViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -53,18 +54,31 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text       = "ShopApp",
-                fontSize   = 36.sp,
+                text       = "Consultorio Veterinario 🐾",
+                fontSize   = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color      = Accent,
             )
+            Spacer(Modifier.height(4.dp))
+            Surface(
+                color = Accent.copy(alpha = 0.12f),
+                shape = MaterialTheme.shapes.extraSmall,
+            ) {
+                Text(
+                    text = "Estudiante: María José Taco",
+                    color = Accent,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 text  = "Inicia sesión en tu cuenta",
                 color = TextSecondary,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(32.dp))
 
             Surface(
                 shape            = MaterialTheme.shapes.large,
@@ -118,6 +132,15 @@ fun LoginScreen(
                         isLoading = isLoading,
                         enabled   = username.isNotBlank() && password.isNotBlank(),
                     )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    TextButton(
+                        onClick  = onForgotPassword,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    ) {
+                        Text("¿Olvidaste tu contraseña?", color = Accent, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
 

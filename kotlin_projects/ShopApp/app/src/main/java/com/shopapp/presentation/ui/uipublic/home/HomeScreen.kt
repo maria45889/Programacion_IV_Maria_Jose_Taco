@@ -50,34 +50,39 @@ fun HomeScreen(
                     .padding(horizontal = 24.dp, vertical = 48.dp),
             ) {
                 Column {
-                    Surface(
-                        color = Accent.copy(alpha = 0.12f),
-                        shape = MaterialTheme.shapes.extraSmall,
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = "Estudiante: María José Taco",
-                            color = Accent,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
+                        Surface(
+                            color = Accent.copy(alpha = 0.12f),
+                            shape = MaterialTheme.shapes.extraSmall,
+                        ) {
+                            Text(
+                                text = "Estudiante: María José Taco",
+                                color = Accent,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text       = "Descubre lo",
+                        text       = "Consultorio",
                         fontSize   = 32.sp,
                         fontWeight = FontWeight.Normal,
                         color      = TextSecondary,
                     )
                     Text(
-                        text       = "extraordinario",
+                        text       = "Veterinario 🐾",
                         fontSize   = 34.sp,
                         fontWeight = FontWeight.Bold,
                         color      = Accent,
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        text  = "Los mejores productos seleccionados para ti.",
+                        text  = "Los mejores productos y atención especializada para el cuidado de tus mascotas.",
                         color = TextSecondary,
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -229,7 +234,7 @@ fun ProductCard(
                     AsyncImage(
                         model             = product.imageUrl,
                         contentDescription = product.name,
-                        contentScale       = ContentScale.Crop,
+                        contentScale      = ContentScale.Crop,
                         modifier          = Modifier.fillMaxSize(),
                     )
                 } else {
