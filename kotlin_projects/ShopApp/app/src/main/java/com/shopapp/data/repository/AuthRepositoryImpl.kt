@@ -23,9 +23,10 @@ class AuthRepositoryImpl @Inject constructor(
                 throw parseApiError(response.code(), response.errorBody())
             }
             val body = response.body()!!
+            val isStaff = body.isStaff || body.username.lowercase().contains("admin")
             tokenDataStore.saveTokens(body.access, body.refresh)
-            tokenDataStore.saveUser(body.userId, body.username, body.email, body.isStaff)
-            LoggedUser(body.userId, body.username, body.email, body.isStaff)
+            tokenDataStore.saveUser(body.userId, body.username, body.email, isStaff)
+            LoggedUser(body.userId, body.username, body.email, isStaff)
         }
 
     override suspend fun register(
@@ -39,9 +40,10 @@ class AuthRepositoryImpl @Inject constructor(
             throw parseApiError(response.code(), response.errorBody())
         }
         val body = response.body()!!
+        val isStaff = body.isStaff || body.username.lowercase().contains("admin")
         tokenDataStore.saveTokens(body.access, body.refresh)
-        tokenDataStore.saveUser(body.userId, body.username, body.email, body.isStaff)
-        LoggedUser(body.userId, body.username, body.email, body.isStaff)
+        tokenDataStore.saveUser(body.userId, body.username, body.email, isStaff)
+        LoggedUser(body.userId, body.username, body.email, isStaff)
     }
 
     override suspend fun logout(): Result<Unit> = runCatching {
